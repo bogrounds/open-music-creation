@@ -7,6 +7,7 @@ SimpleGitAudioProcessor::SimpleGitAudioProcessor()
                           .withOutput("Output", juce::AudioChannelSet::stereo(), true)),
       parameters(*this, nullptr, "PARAMETERS", createParameterLayout())
 {
+    gateThresholdParameter = dynamic_cast<juce::AudioParameterFloat*>(parameters.getParameter("gateThreshold"));
     gainParameter = dynamic_cast<juce::AudioParameterFloat*>(parameters.getParameter("gain"));
     lowEqParameter = dynamic_cast<juce::AudioParameterFloat*>(parameters.getParameter("lowEq"));
     midEqParameter = dynamic_cast<juce::AudioParameterFloat*>(parameters.getParameter("midEq"));
@@ -25,6 +26,9 @@ juce::AudioProcessorValueTreeState::ParameterLayout SimpleGitAudioProcessor::cre
     auto driveRange = juce::NormalisableRange<float>(0.0f, 1.0f, 0.001f);
 
     return {
+        std::make_unique<juce::AudioParameterFloat>(
+            juce::ParameterID{"gateThreshold", 1}, "Gate",
+            juce::NormalisableRange<float>(-80.0f, 0.0f, 0.1f), -80.0f),
         std::make_unique<juce::AudioParameterFloat>(
             juce::ParameterID{"gain", 1}, "Gain",
             juce::NormalisableRange<float>(0.0f, 2.0f, 0.001f), 1.0f),
@@ -53,6 +57,11 @@ void SimpleGitAudioProcessor::prepareToPlay(double sampleRate, int samplesPerBlo
     spec.sampleRate = sampleRate;
     spec.maximumBlockSize = static_cast<juce::uint32>(samplesPerBlock);
     spec.numChannels = static_cast<juce::uint32>(getTotalNumOutputChannels());
+
+    noiseGate.prepare(spec);
+    noiseGate.setRatio(10.0f);
+    noiseGate.setAttack(1.0f);
+    noiseGate.setRelease(100.0f);
 
     eqChain.prepare(spec);
 
@@ -170,6 +179,14 @@ void SimpleGitAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer, juc
     juce::ScopedNoDenormals noDenormals;
 
     updateEqFilters();
+
+    noiseGate.setThreshold(gateThresholdParameter->get());
+
+    {
+        juce::dsp::AudioBlock<float> gateBlock(buffer);
+        juce::dsp::ProcessContextReplacing<float> gateContext(gateBlock);
+        noiseGate.process(gateContext);
+    }
 
     const float gain = gainParameter->get();
     for (int channel = 0; channel < buffer.getNumChannels(); ++channel)

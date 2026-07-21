@@ -40,12 +40,14 @@ public:
     juce::AudioParameterFloat* attackParameter = nullptr;
     juce::AudioParameterFloat* releaseParameter = nullptr;
     juce::AudioParameterFloat* makeupGainParameter = nullptr;
+    juce::AudioParameterFloat* colorParameter = nullptr;
 
 private:
     juce::AudioProcessorValueTreeState parameters;
     juce::dsp::Compressor<float> compressor;
 
     static juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout();
+    static float applyColor(float sample, float amount);
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(SimpleCompressorAudioProcessor)
 };

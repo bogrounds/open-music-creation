@@ -12,6 +12,7 @@ SimpleCompressorAudioProcessor::SimpleCompressorAudioProcessor()
     attackParameter = dynamic_cast<juce::AudioParameterFloat*>(parameters.getParameter("attack"));
     releaseParameter = dynamic_cast<juce::AudioParameterFloat*>(parameters.getParameter("release"));
     makeupGainParameter = dynamic_cast<juce::AudioParameterFloat*>(parameters.getParameter("makeupGain"));
+    colorParameter = dynamic_cast<juce::AudioParameterFloat*>(parameters.getParameter("color"));
 }
 
 SimpleCompressorAudioProcessor::~SimpleCompressorAudioProcessor() = default;
@@ -33,8 +34,24 @@ juce::AudioProcessorValueTreeState::ParameterLayout SimpleCompressorAudioProcess
             juce::NormalisableRange<float>(10.0f, 1000.0f, 1.0f, 0.4f), 100.0f),
         std::make_unique<juce::AudioParameterFloat>(
             juce::ParameterID{"makeupGain", 1}, "Makeup",
-            juce::NormalisableRange<float>(0.0f, 24.0f, 0.1f), 0.0f)
+            juce::NormalisableRange<float>(0.0f, 24.0f, 0.1f), 0.0f),
+        std::make_unique<juce::AudioParameterFloat>(
+            juce::ParameterID{"color", 1}, "Color",
+            juce::NormalisableRange<float>(0.0f, 1.0f, 0.001f), 0.0f)
     };
+}
+
+float SimpleCompressorAudioProcessor::applyColor(float sample, float amount)
+{
+    if (amount <= 0.0f)
+        return sample;
+
+    // A Distressor-style "British mode" character: driving the compressed
+    // signal into a soft tanh saturator adds harmonic grit as the knob
+    // increases, on top of the clean gain-reduction curve.
+    const float drive = 1.0f + amount * 9.0f;
+    const float shaped = std::tanh(sample * drive) / std::tanh(drive);
+    return sample + amount * (shaped - sample);
 }
 
 void SimpleCompressorAudioProcessor::prepareToPlay(double sampleRate, int samplesPerBlock)
@@ -75,6 +92,17 @@ void SimpleCompressorAudioProcessor::processBlock(juce::AudioBuffer<float>& buff
     const float makeupGain = juce::Decibels::decibelsToGain(makeupGainParameter->get());
     for (int channel = 0; channel < buffer.getNumChannels(); ++channel)
         buffer.applyGain(channel, 0, buffer.getNumSamples(), makeupGain);
+
+    const float colorAmount = colorParameter->get();
+    if (colorAmount > 0.0f)
+    {
+        for (int channel = 0; channel < buffer.getNumChannels(); ++channel)
+        {
+            auto* data = buffer.getWritePointer(channel);
+            for (int i = 0; i < buffer.getNumSamples(); ++i)
+                data[i] = applyColor(data[i], colorAmount);
+        }
+    }
 }
 
 juce::AudioProcessorEditor* SimpleCompressorAudioProcessor::createEditor()

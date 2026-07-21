@@ -35,6 +35,7 @@ public:
     void getStateInformation(juce::MemoryBlock& destData) override;
     void setStateInformation(const void* data, int sizeInBytes) override;
 
+    juce::AudioParameterFloat* gateThresholdParameter = nullptr;
     juce::AudioParameterFloat* gainParameter = nullptr;
     juce::AudioParameterFloat* lowEqParameter = nullptr;
     juce::AudioParameterFloat* midEqParameter = nullptr;
@@ -61,6 +62,8 @@ private:
                                                               juce::dsp::IIR::Coefficients<float>>;
 
     juce::AudioProcessorValueTreeState parameters;
+
+    juce::dsp::NoiseGate<float> noiseGate;
 
     juce::dsp::ProcessorChain<ShelfOrPeakFilter, ShelfOrPeakFilter, ShelfOrPeakFilter> eqChain;
     double currentSampleRate = 44100.0;

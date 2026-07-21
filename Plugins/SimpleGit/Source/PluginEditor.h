@@ -23,6 +23,7 @@ private:
 
     SimpleGitAudioProcessor& audioProcessor;
 
+    Knob gateKnob;
     Knob gainKnob;
     Knob lowKnob;
     Knob midKnob;
@@ -31,7 +32,7 @@ private:
     Knob fuzzKnob;
     Knob distortionKnob;
 
-    std::array<Knob*, 7> knobs { &gainKnob, &lowKnob, &midKnob, &highKnob,
+    std::array<Knob*, 8> knobs { &gateKnob, &gainKnob, &lowKnob, &midKnob, &highKnob,
                                   &overdriveKnob, &fuzzKnob, &distortionKnob };
 
     juce::TextButton loadIrButton { "Load IR..." };

@@ -28,8 +28,9 @@ private:
     Knob attackKnob;
     Knob releaseKnob;
     Knob makeupKnob;
+    Knob colorKnob;
 
-    std::array<Knob*, 5> knobs { &thresholdKnob, &ratioKnob, &attackKnob, &releaseKnob, &makeupKnob };
+    std::array<Knob*, 6> knobs { &thresholdKnob, &ratioKnob, &attackKnob, &releaseKnob, &makeupKnob, &colorKnob };
 
     void setupKnob(Knob& knob, juce::AudioProcessorValueTreeState& parameters,
                    const juce::String& paramId, const juce::String& labelText);

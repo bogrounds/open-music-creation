@@ -12,6 +12,7 @@ SimpleCompressorAudioProcessorEditor::SimpleCompressorAudioProcessorEditor(
     setupKnob(attackKnob, parameters, "attack", "Attack");
     setupKnob(releaseKnob, parameters, "release", "Release");
     setupKnob(makeupKnob, parameters, "makeupGain", "Makeup");
+    setupKnob(colorKnob, parameters, "color", "Color");
 
     setSize(140 * static_cast<int>(knobs.size()), 250);
 }

@@ -7,6 +7,7 @@ SimpleGitAudioProcessorEditor::SimpleGitAudioProcessorEditor(
     : AudioProcessorEditor(&proc),
       audioProcessor(proc)
 {
+    setupKnob(gateKnob, parameters, "gateThreshold", "Gate");
     setupKnob(gainKnob, parameters, "gain", "Gain");
     setupKnob(lowKnob, parameters, "lowEq", "Low");
     setupKnob(midKnob, parameters, "midEq", "Mid");
