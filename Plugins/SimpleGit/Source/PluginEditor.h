@@ -31,9 +31,10 @@ private:
     Knob overdriveKnob;
     Knob fuzzKnob;
     Knob distortionKnob;
+    Knob overallKnob;
 
-    std::array<Knob*, 8> knobs { &gateKnob, &gainKnob, &lowKnob, &midKnob, &highKnob,
-                                  &overdriveKnob, &fuzzKnob, &distortionKnob };
+    std::array<Knob*, 9> knobs { &gateKnob, &gainKnob, &lowKnob, &midKnob, &highKnob,
+                                  &overdriveKnob, &fuzzKnob, &distortionKnob, &overallKnob };
 
     juce::TextButton loadIrButton { "Load IR..." };
     juce::ToggleButton cabToggleButton { "Cab" };
@@ -44,6 +45,7 @@ private:
     void setupKnob(Knob& knob, juce::AudioProcessorValueTreeState& parameters,
                    const juce::String& paramId, const juce::String& labelText);
     void updateIrFileLabel();
+    static void layoutKnobRow(juce::Rectangle<int> row, std::initializer_list<Knob*> rowKnobs);
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(SimpleGitAudioProcessorEditor)
 };

@@ -15,6 +15,7 @@ SimpleGitAudioProcessorEditor::SimpleGitAudioProcessorEditor(
     setupKnob(overdriveKnob, parameters, "overdrive", "Overdrive");
     setupKnob(fuzzKnob, parameters, "fuzz", "Fuzz");
     setupKnob(distortionKnob, parameters, "distortion", "Distortion");
+    setupKnob(overallKnob, parameters, "overall", "Overall");
 
     addAndMakeVisible(loadIrButton);
     loadIrButton.onClick = [this]
@@ -46,7 +47,7 @@ SimpleGitAudioProcessorEditor::SimpleGitAudioProcessorEditor(
     addAndMakeVisible(irFileLabel);
     updateIrFileLabel();
 
-    setSize(140 * static_cast<int>(knobs.size()), 300);
+    setSize(450, 380);
 }
 
 SimpleGitAudioProcessorEditor::~SimpleGitAudioProcessorEditor() = default;
@@ -78,21 +79,34 @@ void SimpleGitAudioProcessorEditor::paint(juce::Graphics& g)
     g.fillAll(getLookAndFeel().findColour(juce::ResizableWindow::backgroundColourId));
 }
 
-void SimpleGitAudioProcessorEditor::resized()
+void SimpleGitAudioProcessorEditor::layoutKnobRow(juce::Rectangle<int> row, std::initializer_list<Knob*> rowKnobs)
 {
-    auto area = getLocalBounds().reduced(10);
+    const int columnWidth = row.getWidth() / static_cast<int>(rowKnobs.size());
 
-    auto cabRow = area.removeFromBottom(40);
-    loadIrButton.setBounds(cabRow.removeFromLeft(120));
-    cabToggleButton.setBounds(cabRow.removeFromLeft(80));
-    irFileLabel.setBounds(cabRow.reduced(10, 0));
-
-    const int columnWidth = area.getWidth() / static_cast<int>(knobs.size());
-
-    for (auto* knob : knobs)
+    for (auto* knob : rowKnobs)
     {
-        auto column = area.removeFromLeft(columnWidth);
+        auto column = row.removeFromLeft(columnWidth);
         knob->label.setBounds(column.removeFromTop(20));
         knob->slider.setBounds(column.reduced(5));
     }
+}
+
+void SimpleGitAudioProcessorEditor::resized()
+{
+    auto area = getLocalBounds().reduced(10);
+    constexpr int rowHeight = 90;
+
+    layoutKnobRow(area.removeFromTop(rowHeight), { &gateKnob, &gainKnob });
+    layoutKnobRow(area.removeFromTop(rowHeight), { &lowKnob, &midKnob, &highKnob });
+    layoutKnobRow(area.removeFromTop(rowHeight), { &overdriveKnob, &fuzzKnob, &distortionKnob });
+
+    // Bottom row: IR loader/Cab toggle on the left, Overall trim on the right.
+    auto bottomRow = area;
+    auto overallColumn = bottomRow.removeFromRight(140);
+    overallKnob.label.setBounds(overallColumn.removeFromTop(20));
+    overallKnob.slider.setBounds(overallColumn.reduced(5));
+
+    loadIrButton.setBounds(bottomRow.removeFromLeft(120).reduced(0, 25));
+    cabToggleButton.setBounds(bottomRow.removeFromLeft(80).reduced(0, 30));
+    irFileLabel.setBounds(bottomRow.reduced(10, 30));
 }

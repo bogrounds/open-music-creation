@@ -44,6 +44,7 @@ public:
     juce::AudioParameterFloat* fuzzParameter = nullptr;
     juce::AudioParameterFloat* distortionParameter = nullptr;
     juce::AudioParameterBool* cabEnabledParameter = nullptr;
+    juce::AudioParameterFloat* overallParameter = nullptr;
 
     // Loads an impulse response (e.g. an amp/cab capture) for the convolution
     // cab-sim stage. Safe to call from the message thread at any time; if the

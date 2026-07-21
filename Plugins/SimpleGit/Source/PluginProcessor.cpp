@@ -16,6 +16,7 @@ SimpleGitAudioProcessor::SimpleGitAudioProcessor()
     fuzzParameter = dynamic_cast<juce::AudioParameterFloat*>(parameters.getParameter("fuzz"));
     distortionParameter = dynamic_cast<juce::AudioParameterFloat*>(parameters.getParameter("distortion"));
     cabEnabledParameter = dynamic_cast<juce::AudioParameterBool*>(parameters.getParameter("cabEnabled"));
+    overallParameter = dynamic_cast<juce::AudioParameterFloat*>(parameters.getParameter("overall"));
 }
 
 SimpleGitAudioProcessor::~SimpleGitAudioProcessor() = default;
@@ -45,7 +46,10 @@ juce::AudioProcessorValueTreeState::ParameterLayout SimpleGitAudioProcessor::cre
         std::make_unique<juce::AudioParameterFloat>(
             juce::ParameterID{"distortion", 1}, "Distortion", driveRange, 0.0f),
         std::make_unique<juce::AudioParameterBool>(
-            juce::ParameterID{"cabEnabled", 1}, "Cab", false)
+            juce::ParameterID{"cabEnabled", 1}, "Cab", false),
+        std::make_unique<juce::AudioParameterFloat>(
+            juce::ParameterID{"overall", 1}, "Overall",
+            juce::NormalisableRange<float>(-24.0f, 24.0f, 0.1f), 0.0f)
     };
 }
 
@@ -220,6 +224,10 @@ void SimpleGitAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer, juc
         cabContext.isBypassed = ! cabEnabledParameter->get();
         convolution.process(cabContext);
     }
+
+    const float overallGain = juce::Decibels::decibelsToGain(overallParameter->get());
+    for (int channel = 0; channel < buffer.getNumChannels(); ++channel)
+        buffer.applyGain(channel, 0, buffer.getNumSamples(), overallGain);
 }
 
 juce::AudioProcessorEditor* SimpleGitAudioProcessor::createEditor()
