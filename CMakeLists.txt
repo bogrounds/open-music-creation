@@ -16,3 +16,5 @@ FetchContent_MakeAvailable(JUCE)
 
 add_subdirectory(Plugins/GainPlugin)
 add_subdirectory(Plugins/SimpleGain)
+add_subdirectory(Plugins/SimpleGit)
+add_subdirectory(Plugins/SimpleCompressor)
